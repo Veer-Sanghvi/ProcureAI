@@ -1,4 +1,3 @@
-title: ProcureAI
 exclude:
   - node_modules
   - src

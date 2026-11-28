@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if page.title and page.title != site.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+{%- comment -%}
+  Site name: the README's own H1 on the index page, so the six repos can share
+  one _config.yml with no per-repo title. Falls back to the repository name.
+{%- endcomment -%}
+{%- assign site_name = site.title | default: site.github.repository_name -%}
+{%- if content contains '</h1>' -%}
+  {%- if page.url == '/' or page.name == 'README.md' -%}
+    {%- assign site_name = content | split: '</h1>' | first | split: '<h1' | last | prepend: '<h1' | strip_html | strip | default: site.title | default: site.github.repository_name -%}
+  {%- endif -%}
+{%- endif %}
+<title>{% if page.title and page.title != site_name %}{{ page.title }} · {{ site_name }}{% else %}{{ site_name }}{% endif %}</title>
 <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 }}">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,18 +28,28 @@
   --text: #FFFFFF;
   --muted: #A3A3A6;
   --accent: #C6F432;
-  --accent-hover: #B5E321;
   --on-accent: #0B0B0C;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --measure: 860px;
+  --prose: 34em;
   --gutter: 16px;
   --radius: 6px;
+
+  /* Motion: same tokens as the portfolio's assets/css/style.css */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 0.3s;
+  --ease-3d: cubic-bezier(0.22, 1, 0.36, 1);
+  --perspective: 1200px;
+  --depth: 40px;
+  --dur-fast: 0.15s;
+  --dur-slow: 0.6s;
+  --dur-page: 0.42s;
 }
 @media (min-width: 640px) { :root { --gutter: 24px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--bg);
@@ -43,6 +63,14 @@ body {
 }
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 var(--gutter); }
 
+.skip {
+  position: absolute; left: var(--gutter); top: -48px; z-index: 2;
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: var(--radius);
+  text-decoration: none;
+}
+.skip:focus { top: 10px; }
+
 /* Header */
 .site-header { border-bottom: 1px solid var(--border); background: var(--bg); }
 .site-header .wrap {
@@ -51,7 +79,7 @@ body {
 }
 .brand { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
 .nav { display: flex; align-items: center; gap: 20px; }
-.nav-link { color: var(--muted); font-size: 14px; text-decoration: none; white-space: nowrap; }
+.nav-link { color: var(--muted); font-size: 14px; text-decoration: none; white-space: nowrap; transition: color var(--dur-fast) var(--ease); }
 .nav-link:hover { color: var(--text); }
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
@@ -59,19 +87,42 @@ body {
   font-weight: 600; font-size: 14px; line-height: 1;
   padding: 10px 14px; border-radius: var(--radius);
   text-decoration: none; white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease);
 }
-.btn:hover { background: var(--accent-hover); color: var(--on-accent); }
+/* Hover keeps the exact accent; a 1px white outline marks it. Focus (below) wins when both apply. */
+.btn:hover { color: var(--on-accent); outline: 1px solid var(--text); outline-offset: 2px; }
+.btn:active { transform: translateY(1px); }
 .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .btn svg { width: 16px; height: 16px; fill: currentColor; }
 @media (max-width: 479px) { .nav-link { display: none; } }
 
+/* Hero plane: a CSS-only drafting grid laid flat in perspective behind the
+   title. It moves only with the first stretch of page scroll (see Motion). */
+.page { position: relative; overflow: hidden; }
+.plane {
+  position: absolute; inset: 0 0 auto 0; height: 360px;
+  overflow: hidden; pointer-events: none;
+  perspective: var(--perspective); perspective-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, transparent);
+}
+.plane::before {
+  content: ""; position: absolute; top: -112px; left: -40%; right: -40%; height: 900px;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform-origin: 50% 112px;
+  transform: rotateX(64deg);
+}
+
 /* Content */
 /* main.wrap: `.wrap` alone would zero the vertical padding (class beats element) */
-main.wrap { padding-top: 48px; padding-bottom: 96px; }
-@media (max-width: 600px) { main.wrap { padding-top: 32px; padding-bottom: 72px; } }
+main.wrap { position: relative; padding-top: 56px; padding-bottom: 96px; }
+@media (max-width: 600px) { main.wrap { padding-top: 36px; padding-bottom: 72px; } }
 
 h1, h2, h3, h4, h5, h6 { font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); margin: 0; }
-h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 20px; }
+h1 { font-size: clamp(32px, 7vw, 52px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin-bottom: 20px; }
 h2 {
   font-size: clamp(22px, 4vw, 26px); margin-top: 56px; margin-bottom: 16px;
   padding-top: 18px; position: relative;
@@ -87,7 +138,11 @@ p { margin: 0 0 18px; }
 h1 + p { font-size: 19px; line-height: 1.55; color: var(--muted); }
 strong { font-weight: 600; }
 
-a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+/* Prose measure: about 70 characters a line. Tables, code and images keep the full column. */
+main > p, main > ul, main > ol, main > blockquote, main > h1, main > h2, main > h3 { max-width: var(--prose); }
+main > p:has(> img) { max-width: none; }
+
+a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); transition: text-decoration-color var(--dur-fast) var(--ease); }
 a:hover { text-decoration-color: var(--text); }
 
 ul, ol { margin: 0 0 18px; padding-left: 24px; }
@@ -114,22 +169,102 @@ h1 code, h2 code, h3 code { font-size: 0.85em; }
 /* Tables */
 table { width: 100%; border-collapse: collapse; margin: 0 0 24px; font-size: 15px; display: block; overflow-x: auto; }
 th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+/* break-word, not the body's `anywhere`: cells keep whole words and a wide table scrolls inside itself */
+th, td { overflow-wrap: break-word; }
 th { background: var(--surface); font-weight: 600; }
 td code { white-space: nowrap; }
+
+/* Portfolio card: the one link out, and the only tilting surface besides a lone image */
+.card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap;
+  margin-top: 72px; padding: 22px 24px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); text-decoration: none;
+  transition: transform var(--duration) var(--ease), border-color var(--duration) var(--ease), background var(--duration) var(--ease);
+}
+.card:hover, .card:focus-visible { border-color: var(--muted); background: var(--surface-2); }
+.card:active { background: var(--surface); }
+.card-title { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.card-go { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; color: var(--muted); transition: color var(--duration) var(--ease); }
+.card:hover .card-go, .card:focus-visible .card-go { color: var(--text); }
+.card-go svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--duration) var(--ease); }
+.card:hover .card-go svg { transform: translateX(3px); }
+main p > img:only-child { transition: transform var(--duration) var(--ease); }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); }
 .site-footer .wrap { padding-top: 20px; padding-bottom: 28px; font-size: 14px; color: var(--muted); }
-.site-footer a { color: var(--muted); text-decoration-color: var(--border); }
+.site-footer a { color: var(--muted); text-decoration-color: var(--border); transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease); }
 .site-footer a:hover { color: var(--text); text-decoration-color: var(--text); }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ---- Motion. Everything below is gated on prefers-reduced-motion: no-preference. ---- */
+
+/* Fallback reveal for browsers without view() timelines. The inline script adds
+   .reveal only to blocks below the fold, so the page reads fine with no JS. */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
+.reveal.visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Scroll-depth reveal: each README block settles out of depth as it enters */
+  @supports (animation-timeline: view()) {
+    main > * {
+      /* backwards fill: after entry the animation lets go of transform, so the card can tilt */
+      animation: reveal-depth linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    /* The grid slides two cells toward the reader over the first 480px of scroll, then rests */
+    .plane::before {
+      animation: plane-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 480px;
+    }
+  }
+
+  /* Tilt (pointer: fine only; the inline script sets --rx / --ry) */
+  @media (pointer: fine) {
+    .is-tilting {
+      transition-duration: var(--dur-fast);
+      transform: perspective(var(--perspective)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
+    }
+  }
+
+  /* Cross-document view transition: a short perspective turn to and from the portfolio */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vt-page-out var(--dur-page) var(--ease-3d) both; }
+  ::view-transition-new(root) { animation: vt-page-in var(--dur-page) var(--ease-3d) both; }
+}
+
+@keyframes reveal-depth {
+  from { opacity: 0; transform: perspective(var(--perspective)) rotateX(6deg) translate3d(0, 24px, calc(-1 * var(--depth))); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes plane-drift {
+  to { transform: rotateX(64deg) translateY(112px); }
+}
+@keyframes vt-page-out {
+  to { opacity: 0; transform: perspective(var(--perspective)) rotateY(-5deg) translate3d(-2%, 0, calc(-1 * var(--depth))); }
+}
+@keyframes vt-page-in {
+  from { opacity: 0; transform: perspective(var(--perspective)) rotateY(5deg) translate3d(2%, 0, calc(-1 * var(--depth))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+  .is-tilting, .btn:active, .card:hover .card-go svg { transform: none; }
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <a class="brand" href="{{ '/' | relative_url }}">{{ site_name }}</a>
     <nav class="nav" aria-label="Site">
       <a class="nav-link" href="https://veer-sanghvi.github.io/">Veer Sanghvi portfolio</a>
       <a class="btn" href="{{ site.github.repository_url }}">
@@ -139,13 +274,57 @@ td code { white-space: nowrap; }
     </nav>
   </div>
 </header>
-<main class="wrap">
+<div class="page">
+  <div class="plane" aria-hidden="true"></div>
+  <main class="wrap" id="content">
 {{ content }}
-</main>
+    <a class="card" href="https://veer-sanghvi.github.io/" data-tilt>
+      <span class="card-title">More projects by Veer Sanghvi</span>
+      <span class="card-go">Open the portfolio <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+    </a>
+  </main>
+</div>
 <footer class="site-footer">
   <div class="wrap">
     <a href="{{ site.github.repository_url }}">{{ site.github.repository_nwo }}</a>
   </div>
 </footer>
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var main = document.getElementById('content');
+
+  /* Reveal fallback: only where CSS view() timelines are missing */
+  var cssReveal = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
+  if (!cssReveal && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); io.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(main.children, function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('reveal'); io.observe(el); }
+    });
+  }
+
+  /* Tilt: fine pointers only. Targets the portfolio card and any image that stands alone in its paragraph. */
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  Array.prototype.forEach.call(main.querySelectorAll('[data-tilt], p > img:only-child'), function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      var dx = (e.clientX - r.left) / r.width - 0.5;
+      var dy = (e.clientY - r.top) / r.height - 0.5;
+      el.classList.add('is-tilting');
+      el.style.setProperty('--rx', (-dy * 3).toFixed(2) + 'deg');
+      el.style.setProperty('--ry', (dx * 3).toFixed(2) + 'deg');
+    });
+    el.addEventListener('pointerleave', function () {
+      el.classList.remove('is-tilting');
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+    });
+  });
+})();
+</script>
 </body>
 </html>
