@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/banner.png" alt="ProcureAI: an exploded hydraulic actuator assembly with numbered item balloons next to a bill of materials card listing the demo BOM's eight lines" width="100%">
+  <img src="assets/readme/banner.png" alt="ProcureAI: an exploded hydraulic actuator assembly with numbered item balloons next to a bill of materials card listing the demo BOM's eight lines" width="1280" height="400">
 </p>
 
 # ProcureAI
@@ -7,11 +7,11 @@
 Bill of Materials cost intelligence for engineering students and small project teams. Paste or upload a BOM and ProcureAI streams back a per-line cost estimate, supplier hints, a cost breakdown, procurement risks and a revision-to-revision comparison. Built on Next.js 14 and the Vercel AI SDK.
 
 <p>
-  <img src="https://img.shields.io/badge/Next.js-14_App_Router-fff?style=flat-square&logo=next.js&logoColor=white&labelColor=141415&color=141415" alt="Next.js 14 App Router">
-  <img src="https://img.shields.io/badge/Vercel_AI_SDK-streamObject-C6F432?style=flat-square&labelColor=141415" alt="Vercel AI SDK, streamObject">
-  <img src="https://img.shields.io/badge/model-OpenAI_gpt--4o-A3A3A6?style=flat-square&labelColor=141415" alt="Model: OpenAI gpt-4o">
-  <img src="https://img.shields.io/badge/TypeScript-strict-A3A3A6?style=flat-square&logo=typescript&logoColor=white&labelColor=141415" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-A3A3A6?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=141415" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Next.js-14_App_Router-fff?style=flat-square&logo=next.js&logoColor=white&labelColor=141415&color=141415" alt="Next.js 14 App Router" height="20">
+  <img src="https://img.shields.io/badge/Vercel_AI_SDK-streamObject-C6F432?style=flat-square&labelColor=141415" alt="Vercel AI SDK, streamObject" height="20">
+  <img src="https://img.shields.io/badge/model-OpenAI_gpt--4o-A3A3A6?style=flat-square&labelColor=141415" alt="Model: OpenAI gpt-4o" height="20">
+  <img src="https://img.shields.io/badge/TypeScript-strict-A3A3A6?style=flat-square&logo=typescript&logoColor=white&labelColor=141415" alt="TypeScript" height="20">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-A3A3A6?style=flat-square&logo=tailwindcss&logoColor=white&labelColor=141415" alt="Tailwind CSS 4" height="20">
 </p>
 
 ## What it does
